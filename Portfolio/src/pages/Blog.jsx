@@ -9,7 +9,7 @@ const articles = [
     date: "12 octobre 2026",
     reading: "6 min",
     gradient: "from-cyan-500 to-blue-500",
-    url: null,
+    url: "https://github.com/AMOUZOU-Kodjo/portfolio-amouzou-ReactJs",
   },
   {
     title: "Démarrer avec Python : le guide du débutant",
@@ -36,7 +36,7 @@ const articles = [
     date: "3 juillet 2026",
     reading: "7 min",
     gradient: "from-emerald-500 to-teal-500",
-    url: null,
+    url: "https://github.com/AMOUZOU-Kodjo/gestdoc",
   },
 ];
 
@@ -86,6 +86,16 @@ export default function Blog() {
               </div>
               <h2 className="text-2xl font-bold group-hover:text-primary transition-colors">{featured.title}</h2>
               <p className="text-sm text-base-content/70 mt-3 leading-relaxed max-w-2xl">{featured.excerpt}</p>
+              {featured.url && (
+                <a
+                  href={featured.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm btn-primary mt-5 gap-2"
+                >
+                  Voir le code <ExternalLink size={14} />
+                </a>
+              )}
             </div>
             <div className={`w-24 h-24 rounded-2xl bg-gradient-to-br ${featured.gradient} flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300`}>
               <BookOpen size={40} className="text-white" />
@@ -118,7 +128,7 @@ export default function Blog() {
                     rel="noopener noreferrer"
                     className="text-primary font-medium inline-flex items-center gap-1 hover:gap-2 transition-all"
                   >
-                    Lire <ExternalLink size={13} />
+                    Voir le code <ExternalLink size={13} />
                   </a>
                 ) : (
                   <span className="inline-flex items-center gap-1 opacity-60">
