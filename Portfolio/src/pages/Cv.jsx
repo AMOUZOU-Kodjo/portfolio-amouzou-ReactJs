@@ -143,7 +143,7 @@ export default function Cv() {
     setExportError("");
 
     try {
-      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
         import("html2canvas"),
         import("jspdf"),
       ]);
@@ -191,7 +191,8 @@ export default function Cv() {
       }
 
       pdf.save("CV-Kodjo-Amouzou.pdf");
-    } catch {
+    } catch (err) {
+      console.error("Export PDF impossible:", err);
       setExportError("Export impossible. Utilise l'impression du navigateur (Ctrl+P).");
     } finally {
       setGenerating(false);
