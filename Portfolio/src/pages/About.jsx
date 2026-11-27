@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Code2, GraduationCap, Globe, FileCode2, Palette, Braces, FileType, Wind, Sparkles, GitBranch, Terminal, MapPin, Mail, Calendar, Heart, Users, Quote, ChevronRight } from "lucide-react";
+import { Code2, GraduationCap, Wrench, FileCode2, Palette, Braces, FileType, Wind, Sparkles, GitBranch, Terminal, MapPin, Mail, Calendar, Heart, Users, Quote } from "lucide-react";
 import photo from "../assets/IMG-20260402-WA0064.jpg";
 
 const skills = [
@@ -15,9 +15,9 @@ const skills = [
 ];
 
 const highlights = [
-  { icon: Code2, label: "Développeur Frontend", desc: "React, Tailwind CSS, DaisyUI" },
-  { icon: GraduationCap, label: "Enseignant", desc: "Sciences physiques et mathématiques" },
-  { icon: Globe, label: "Licence en Physique", desc: "Université de Lomé, 2024" },
+  { icon: Code2, label: "Développement", desc: "React, Express, PostgreSQL — du besoin au produit livré" },
+  { icon: GraduationCap, label: "Physique & mathématiques", desc: "Licence en Physique — transmettre avec le grade de Professeur de 2e classe" },
+  { icon: Wrench, label: "FabManager", desc: "CAO, impression 3D, ESP32 — certifié PNFA, au service de l'État depuis août 2026" },
 ];
 
 const infos = [
@@ -144,7 +144,7 @@ export default function About() {
 
       <FadeIn delay={500}>
         <div className="grid gap-5 md:grid-cols-3 mb-16">
-          {highlights.map(({ icon: Icon, label, desc }, i) => (
+          {highlights.map(({ icon: Icon, label, desc }) => (
             <div
               key={label}
               className="group p-6 rounded-2xl bg-base-200/40 border border-base-300 hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
@@ -160,6 +160,19 @@ export default function About() {
               </div>
             </div>
           ))}
+        </div>
+      </FadeIn>
+
+      <FadeIn delay={550}>
+        <div className="p-7 mb-16 rounded-2xl border border-primary/20 bg-primary/5">
+          <p className="text-lg font-semibold text-primary">
+            Une même méthode pour trois métiers : observer, modéliser, fabriquer, vérifier.
+          </p>
+          <p className="text-base-content/70 mt-2 leading-relaxed">
+            La physique m'apprend à questionner et à mesurer. Le développement me permet de concrétiser
+            cette rigueur dans des outils numériques. Le FabLab me donne les moyens de la matérialiser :
+            modélisation 3D, impression, électronique embarquée et transmission du savoir-faire.
+          </p>
         </div>
       </FadeIn>
 

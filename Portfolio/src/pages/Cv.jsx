@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { GraduationCap, Briefcase, Code2, Mail, Phone, MapPin, Globe, Heart, Users, Award, ChevronRight, ExternalLink, Download } from "lucide-react";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import { GraduationCap, Briefcase, Code2, Mail, Phone, MapPin, Globe, Heart, Users, Award, ChevronRight, ExternalLink, Download, Loader2, Medal } from "lucide-react";
 import photo from "../assets/IMG-20260402-WA0064.jpg";
 
 const experience = [
   {
-    title: "Professeur de Sciences Physiques et Technologie",
+    title: "FabManager",
+    company: "État",
+    period: "Août 2026 - Présent",
+    certification: "FabManager certifié PNFA",
+  },
+  {
+    title: "Professeur de Sciences Physiques et Technologie / Mathématiques",
     company: "CS Le Rossignol, Louis Pasteur, ZS Présent Elites",
     place: "Agoè-Légbassito, Lomé",
-    period: "Sept. 2025 - Présent",
+    period: "Sept. 2025 - Juill. 2026",
+    grade: "Professeur de 2e classe",
   },
   {
     title: "Professeur de Sciences Physiques et Technologie / Mathématiques",
@@ -40,6 +49,14 @@ const trainings = [
   "Initiation aux outils informatiques : Word, Excel, PowerPoint — Lycée Amoussoukopé (Janv. - Avril 2019)",
 ];
 
+const certificates = [
+  { name: "Développement Web Frontend", issuer: "OpenClassrooms", year: "2025" },
+  { name: "Python pour la Data Science", issuer: "Coursera", year: "2024" },
+  { name: "Adobe Photoshop CC", issuer: "Mindluster", year: "2023" },
+  { name: "FabManager certifié PNFA", issuer: "Programme National Fab Manager" },
+  { name: "Professeur de 2e classe", issuer: "Grade administratif" },
+];
+
 const skillsList = [
   { cat: "Frontend", items: "HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, DaisyUI", level: 90 },
   { cat: "Backend", items: "Node.js, Express, PostgreSQL, Prisma", level: 75 },
@@ -55,13 +72,13 @@ const languages = [
 
 const projects = [
   { name: "GestDoc", desc: "Plateforme de gestion de documents scolaires", tech: "React, Express, PostgreSQL", url: "https://github.com/AMOUZOU-Kodjo/gestdoc" },
-  { name: "ETDV Église", desc: "Site web officiel avec dashboard admin", tech: "React, Express, PostgreSQL, Cloudinary", url: "https://github.com/AMOUZOU-Kodjo/eglise-etdv" },
-  { name: "MathFunc Studio", desc: "Étude de fonctions mathématiques", tech: "React, math.js, KaTeX, Chart.js", url: "https://github.com/AMOUZOU-Kodjo/Etude-de-fonctions" },
+  { name: "ETDV Église", desc: "Site web officiel avec dashboard admin", tech: "React, Express, PostgreSQL, Cloudinary", url: "https://etdv.pages.dev/" },
   { name: "SiteVideo", desc: "Gestion et vente de contenu multimédia", tech: "React, Express, PostgreSQL, JWT, Cloudinary", url: "https://github.com/AMOUZOU-Kodjo/sitevideo" },
-  { name: "Formation Python Web", desc: "Plateforme interactive d'apprentissage de Python", tech: "React, Supabase, CodeMirror, Tailwind CSS", url: "https://github.com/AMOUZOU-Kodjo/formation-python-web" },
-  { name: "Formation Python Complète", desc: "Formation Python du débutant à l'expert (36 modules)", tech: "Python, Jupyter Notebook, FastAPI, Data Science", url: "https://github.com/AMOUZOU-Kodjo/FormationCompleteProgrammationPython" },
-  { name: "Gestion Garage", desc: "Application de gestion de garage automobile", tech: "React, Express, Tailwind CSS, Framer Motion", url: "https://github.com/AMOUZOU-Kodjo/garage" },
-  { name: "Mon Archive", desc: "Plateforme d'archivage de documents", tech: "React, Express, Tailwind CSS, React Dropzone", url: "https://github.com/AMOUZOU-Kodjo/Mon-archive" },
+  { name: "Biblio Archivia", desc: "Bibliothèque et archives numériques", tech: "React, Express, PostgreSQL, Tailwind CSS", url: "https://biblio-archivia.me/" },
+  { name: "OccasionTG", desc: "Frontend d'une marketplace d'occasion", tech: "React, JavaScript, Tailwind CSS, DaisyUI", url: "https://ak-market.pages.dev/" },
+  { name: "NanoFile", desc: "En cours — frontend avec intégration OpenAPI", tech: "React, JavaScript, Tailwind CSS, OpenAPI", url: "https://nanofile.tech/" },
+  { name: "Conception de boîtier", desc: "Projet PNFA Fab Manager — modélisation et impression 3D", tech: "CAO, Modélisation 3D, Impression 3D", url: "https://github.com/PNFA-FAB-MANAGER-MEN/pnfa2026-AMOUZOU-Kodjo" },
+  { name: "Sonnérie scolaire intelligente", desc: "Deux XIAO ESP32 communicant via ESP-NOW", tech: "Électronique, ESP32, ESP-NOW, PCB", url: "https://github.com/PNFA-FAB-MANAGER-MEN/pnfa2026-AMOUZOU-Kodjo" },
 ];
 
 function AnimatedSection({ children, className = "", delay = 0 }) {
@@ -102,7 +119,7 @@ function SkillBar({ label, percent, color = "bg-primary" }) {
   }, [percent]);
 
   return (
-    <div ref={ref} className="space-y-1">
+    <div ref={ref} className="space-y-1" data-level={percent}>
       <div className="flex justify-between text-sm">
         <span className="font-medium">{label}</span>
         <span className="text-base-content/50">{percent}%</span>
@@ -118,13 +135,78 @@ function SkillBar({ label, percent, color = "bg-primary" }) {
 }
 
 export default function Cv() {
+  const cvRef = useRef(null);
+  const [generating, setGenerating] = useState(false);
+  const [exportError, setExportError] = useState("");
+
+  const downloadPdf = async () => {
+    if (!cvRef.current) return;
+    setGenerating(true);
+    setExportError("");
+
+    try {
+      const canvas = await html2canvas(cvRef.current, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        logging: false,
+        onclone: (doc) => {
+          doc.querySelectorAll("[data-level]").forEach((bar) => {
+            bar.querySelector("[style]")?.style.setProperty("width", `${bar.dataset.level}%`);
+          });
+
+          const style = doc.createElement("style");
+          style.textContent = `
+            .opacity-0 { opacity: 1 !important; transform: none !important; }
+            *, *::before, *::after {
+              color: #111827 !important;
+              background-color: transparent !important;
+              background-image: none !important;
+              border-color: #d1d5db !important;
+              box-shadow: none !important;
+            }
+            .text-primary, .text-primary * { color: #047857 !important; }
+            .text-primary-content, .text-primary-content * { color: #ffffff !important; }
+            .bg-primary, .bg-primary * { background-color: #059669 !important; }
+            .bg-base-200, [class*="bg-base-200"] { background-color: #f3f4f6 !important; }
+            .bg-base-300, [class*="bg-base-300"] { background-color: #e5e7eb !important; }
+          `;
+          doc.head.appendChild(style);
+        },
+      });
+
+      const pdf = new jsPDF({ unit: "pt", format: "a4" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const image = canvas.toDataURL("image/png");
+      const imageHeight = (canvas.height * pageWidth) / canvas.width;
+
+      pdf.addImage(image, "PNG", 0, 0, pageWidth, imageHeight);
+      for (let offset = pageHeight; offset < imageHeight; offset += pageHeight) {
+        pdf.addPage();
+        pdf.addImage(image, "PNG", 0, -offset, pageWidth, imageHeight);
+      }
+
+      pdf.save("CV-Kodjo-Amouzou.pdf");
+    } catch {
+      setExportError("Export impossible. Utilise l'impression du navigateur (Ctrl+P).");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
+    <div className="max-w-6xl mx-auto" ref={cvRef}>
+      <div className="flex items-center justify-between mb-8 gap-4 flex-wrap">
         <div>
           <h1 className="text-4xl font-bold">Curriculum Vitae</h1>
           <p className="text-base-content/60 mt-1">Kodjo AMOUZOU</p>
+          {exportError && <p className="text-error text-sm mt-2">{exportError}</p>}
         </div>
+        <button onClick={downloadPdf} disabled={generating} className="btn btn-primary gap-2">
+          {generating ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+          {generating ? "Génération..." : "Télécharger le CV"}
+        </button>
       </div>
 
       <div>
@@ -138,6 +220,10 @@ export default function Cv() {
             <div className="flex-1">
               <h2 className="text-3xl font-bold">Kodjo AMOUZOU</h2>
               <p className="text-primary font-medium text-lg">Développeur Frontend & Enseignant</p>
+              <p className="text-sm text-primary/70 mt-1">FabManager certifié PNFA · Professeur de 2e classe</p>
+              <p className="text-sm text-base-content/70 mt-1 max-w-xl">
+                Développeur frontend passionné et enseignant en sciences physiques, je combine rigueur scientifique et créativité technique pour concevoir des applications web modernes et des prototypes fonctionnels.
+              </p>
               <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-base-content/60 mt-2">
                 <span className="flex items-center gap-1.5 hover:text-primary transition-colors"><Mail size={14} /> phipsipy@gmail.com</span>
                 <span className="flex items-center gap-1.5 hover:text-primary transition-colors"><Phone size={14} /> 91 03 87 27</span>
@@ -158,7 +244,7 @@ export default function Cv() {
                 <Briefcase size={20} /> Expériences professionnelles
               </h3>
               <div className="relative pl-6 border-l-2 border-primary/30 space-y-6">
-                {experience.map((exp, i) => (
+                {experience.map((exp) => (
                   <div key={exp.title} className="relative">
                     <div className="absolute -left-[25px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-base-100" />
                     <div className="flex items-start justify-between gap-4 group">
@@ -166,6 +252,8 @@ export default function Cv() {
                         <h4 className="font-semibold group-hover:text-primary transition-colors">{exp.title}</h4>
                         <p className="text-sm text-primary/80">{exp.company}</p>
                         {exp.place && <p className="text-xs text-base-content/50 mt-0.5">{exp.place}</p>}
+                        {exp.grade && <p className="text-xs text-primary/70 mt-1">Grade : {exp.grade}</p>}
+                        {exp.certification && <p className="text-xs text-base-content/50 mt-0.5">{exp.certification}</p>}
                       </div>
                       <span className="text-xs text-base-content/50 shrink-0 whitespace-nowrap bg-base-200/80 px-2 py-0.5 rounded-full">{exp.period}</span>
                     </div>
@@ -181,7 +269,7 @@ export default function Cv() {
                 <GraduationCap size={20} /> Formation et diplômes
               </h3>
               <div className="grid gap-4 sm:grid-cols-2">
-                {education.map((edu, i) => (
+                {education.map((edu) => (
                   <div
                     key={edu.title}
                     className="flex items-start justify-between gap-4 p-4 rounded-xl bg-base-200/50 border border-base-300 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 group"
@@ -207,6 +295,29 @@ export default function Cv() {
                   <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-base-200/30 border border-base-300 hover:border-primary/20 hover:bg-primary/5 transition-all duration-300">
                     <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">{i + 1}</span>
                     <span className="text-sm text-base-content/80">{t}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </AnimatedSection>
+
+          <AnimatedSection delay={350}>
+            <section>
+              <h3 className="text-lg font-semibold flex items-center gap-2 mb-5 text-primary">
+                <Medal size={20} /> Certificats
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {certificates.map(({ name, issuer, year }) => (
+                  <div key={name} className="flex items-start gap-3 p-4 rounded-xl bg-base-200/30 border border-base-300 hover:border-primary/20 hover:bg-primary/5 transition-all duration-300">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <Medal size={18} className="text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-sm">{name}</p>
+                      <p className="text-xs text-base-content/60 mt-0.5">
+                        {issuer}{year ? ` — ${year}` : ""}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -302,7 +413,7 @@ export default function Cv() {
                 <Code2 size={20} /> Projets
               </h3>
               <div className="grid gap-4 sm:grid-cols-2">
-                {projects.map((p, i) => (
+                {projects.map((p) => (
                   <a
                     key={p.name}
                     href={p.url}

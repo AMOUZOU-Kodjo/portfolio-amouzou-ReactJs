@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Home, User, Briefcase, Mail, Moon, Sun, ArrowUp, FileText, Download } from "lucide-react";
+import { Home, User, Briefcase, Mail, Moon, Sun, ArrowUp, FileText, Download, BookOpen } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const navItems = [
@@ -7,6 +7,7 @@ const navItems = [
   { to: "/about", label: "À propos", icon: User },
   { to: "/projects", label: "Projets", icon: Briefcase },
   { to: "/cv", label: "CV", icon: FileText },
+  { to: "/blog", label: "Blog", icon: BookOpen },
   { to: "/contact", label: "Contact", icon: Mail },
 ];
 

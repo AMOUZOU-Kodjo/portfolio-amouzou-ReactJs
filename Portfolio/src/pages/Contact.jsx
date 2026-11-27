@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, MapPin, Phone, Send, Loader2, CheckCircle } from "lucide-react";
+import { Mail, MapPin, Phone, Send, Loader2, CheckCircle, MessageCircle } from "lucide-react";
 
 const contactInfo = [
   {
@@ -23,14 +23,11 @@ const contactInfo = [
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
-// VICI LA LIGNE MANQUANTE : Déclaration du composant Contact
 export default function Contact() {
-  // VOICI LES LIGNES MANQUANTES : Déclaration des états
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
 
-  // VOICI LA LIGNE MANQUANTE : Fonction pour gérer les changements des inputs
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -40,20 +37,18 @@ export default function Contact() {
     setLoading(true);
     setStatus({ type: "", text: "" });
 
-    // Ajout d'un timeout manuel pour le serveur Render lent
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 secondes d'attente
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
-      const res = await fetch(`${API_URL}/api/contact`, {
+      const url = `${API_URL}/api/contact`;
+      console.log("Envoi vers:", url);
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
-        signal: controller.signal
+        signal: controller.signal,
       });
-      
-      clearTimeout(timeoutId);
-      
       const data = await res.json();
       if (res.ok) {
         setStatus({ type: "success", text: "Message envoyé avec succès !" });
@@ -62,8 +57,12 @@ export default function Contact() {
         setStatus({ type: "error", text: data.error || "Une erreur est survenue." });
       }
     } catch (err) {
-      setStatus({ type: "error", text: err.name === 'AbortError' ? "Le serveur met trop de temps à répondre (réveillez-le !)" : "Impossible de contacter le serveur." });
+      setStatus({
+        type: "error",
+        text: err.name === "AbortError" ? "La demande a expiré. Réessayez." : "Impossible de contacter le serveur.",
+      });
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -112,6 +111,9 @@ export default function Contact() {
             <a href="https://www.linkedin.com/in/kodjo-amouzou-175268375" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
               LinkedIn
+            </a>
+            <a href="https://wa.me/22891038727" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm gap-2">
+              <MessageCircle size={16} /> WhatsApp
             </a>
           </div>
         </div>

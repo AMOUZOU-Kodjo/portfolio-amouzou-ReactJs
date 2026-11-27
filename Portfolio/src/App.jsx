@@ -6,6 +6,7 @@ import About from "./pages/About";
 import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
 import Cv from "./pages/Cv";
+import Blog from "./pages/Blog";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="projects" element={<PageWrapper><Projects /></PageWrapper>} />
           <Route path="contact" element={<PageWrapper><Contact /></PageWrapper>} />
           <Route path="cv" element={<PageWrapper><Cv /></PageWrapper>} />
+          <Route path="blog" element={<PageWrapper><Blog /></PageWrapper>} />
         </Route>
       </Routes>
     </BrowserRouter>

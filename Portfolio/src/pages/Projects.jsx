@@ -1,9 +1,23 @@
-import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Folder, Globe } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Folder, Globe } from "lucide-react";
+import akMarketImage from "../assets/Tgmarket.png";
+import boitierFinaleImage from "../assets/BOITIERFINALE.png";
+import pcb1Image from "../assets/PCB1.jpg";
+import pcb2Image from "../assets/PCB2.jpg";
+import boitierImprimeImage from "../assets/BOITIERIMPRIMER.jpg";
+import etdvImage from "../assets/ETDV Eglise.png";
+import archiviaImage from "../assets/archivia.png";
+import nanofileImage from "../assets/nanofile.png";
+import gestdocImage from "../assets/gestdoc.png";
+import siteVideoImage from "../assets/siteVideo.png";
+
+const categories = ["Tous", "Gestion", "Site web", "Électronique", "Prototypage", "En cours"];
 
 const projects = [
   {
     title: "GestDoc",
+    category: "Gestion",
+    image: gestdocImage,
     subtitle: "Plateforme de gestion de documents scolaires",
     desc: "Application fullstack de partage de documents scolaires avec React, Express, PostgreSQL, authentification JWT, upload Cloudinary et dashboard admin.",
     techs: ["React", "Express", "PostgreSQL", "Tailwind CSS", "Prisma", "Cloudinary", "JWT", "TanStack Query"],
@@ -13,24 +27,19 @@ const projects = [
   },
   {
     title: "ETDV Église",
+    category: "Site web",
+    image: etdvImage,
     subtitle: "Site web officiel",
     desc: "Application web complète pour l'église ETDV : programmes, événements, galerie média, contact et dashboard admin. Stack full-stack avec backend Express et PostgreSQL.",
     techs: ["React", "Express", "PostgreSQL", "Tailwind CSS", "Cloudinary"],
     github: "https://github.com/AMOUZOU-Kodjo/eglise-etdv",
-    demo: "https://eglise-etdv.vercel.app/",
+    demo: "https://etdv.pages.dev/",
     gradient: "from-emerald-500 to-teal-500",
   },
   {
-    title: "MathFunc Studio",
-    subtitle: "Étude de fonctions mathématiques",
-    desc: "Application web d'étude de fonctions mathématiques : dérivée symbolique, asymptotes, tableau de variations, graphe interactif, exports PDF/LaTeX/CSV. 100% client-side.",
-    techs: ["React", "math.js", "KaTeX", "Chart.js", "Tailwind CSS", "DaisyUI"],
-    github: "https://github.com/AMOUZOU-Kodjo/Etude-de-fonctions",
-    demo: "https://etude-de-fonctions.onrender.com",
-    gradient: "from-violet-500 to-purple-500",
-  },
-  {
     title: "SiteVideo",
+    category: "Gestion",
+    image: siteVideoImage,
     subtitle: "Plateforme de gestion de contenu multimédia",
     desc: "Plateforme fullstack de gestion et vente de contenu numérique (vidéos, PDF, audio) avec authentification JWT, catalogue filtré, bibliothèque personnelle, intégration YouTube, dashboard admin et système de rôles.",
     techs: ["React", "Express", "PostgreSQL", "Tailwind CSS", "DaisyUI", "JWT", "Cloudinary", "YouTube API", "Recharts"],
@@ -39,40 +48,60 @@ const projects = [
     gradient: "from-amber-500 to-orange-500",
   },
   {
-    title: "Formation Python Web",
-    subtitle: "Plateforme interactive d'apprentissage de Python",
-    desc: "Application web interactive pour apprendre le langage Python avec éditeur de code intégré (CodeMirror), exécution en temps réel, cours interactifs et base de données Supabase pour le suivi des apprenants.",
-    techs: ["React", "Supabase", "CodeMirror", "Tailwind CSS", "DaisyUI", "react-markdown"],
-    github: "https://github.com/AMOUZOU-Kodjo/formation-python-web",
-    demo: "https://formation-python-web.vercel.app",
-    gradient: "from-rose-500 to-pink-500",
+    title: "Biblio Archivia",
+    category: "Gestion",
+    image: archiviaImage,
+    subtitle: "Bibliothèque et archives numériques",
+    desc: "Plateforme de gestion d'une bibliothèque numérique : catalogue, recherche, emprunts et archivage de documents.",
+    techs: ["React", "Express", "PostgreSQL", "Tailwind CSS", "Cloudinary"],
+    github: null,
+    demo: "https://biblio-archivia.me/",
+    gradient: "from-sky-500 to-indigo-500",
   },
   {
-    title: "Formation Python Complète",
-    subtitle: "Formation Python du débutant à l'expert",
-    desc: "Formation complète et progressive en programmation Python découpée en 4 parties et 36 modules couvrant les fondamentaux, la POO, les concepts avancés et la spécialisation (API REST, Data Science, Web Scraping).",
-    techs: ["Python", "Jupyter Notebook", "FastAPI", "SQLAlchemy", "Pandas", "Async/Await"],
-    github: "https://github.com/AMOUZOU-Kodjo/FormationCompleteProgrammationPython",
+    title: "OccasionTG",
+    category: "Site web",
+    image: akMarketImage,
+    subtitle: "Frontend d'une marketplace d'occasion",
+    desc: "Développement du frontend d'une plateforme de vente d'occasion : interface responsive, catalogue produits, panier et navigation.",
+    techs: ["React", "JavaScript", "Tailwind CSS", "DaisyUI", "React Router"],
+    github: null,
+    demo: "https://ak-market.pages.dev/",
+    gradient: "from-orange-500 to-rose-500",
+  },
+  {
+    title: "NanoFile",
+    category: "En cours",
+    status: "En cours",
+    image: nanofileImage,
+    subtitle: "Plateforme de gestion de fichiers",
+    desc: "Développement frontend en cours d'une plateforme de gestion de fichiers, avec intégration d'une API OpenAPI pour le téléversement, la liste et le partage.",
+    techs: ["React", "JavaScript", "Tailwind CSS", "OpenAPI", "Axios"],
+    github: null,
+    demo: "https://nanofile.tech/",
+    gradient: "from-fuchsia-500 to-violet-500",
+  },
+  {
+    title: "Conception de boîtier",
+    category: "Prototypage",
+    images: [boitierFinaleImage, boitierImprimeImage],
+    subtitle: "Projet PNFA Fab Manager",
+    desc: "Conception et prototypage d'un boîtier : modélisation, fabrication additive et assemblage du prototype final.",
+    techs: ["CAO", "Modélisation 3D", "Impression 3D", "Prototypage"],
+    github: "https://github.com/PNFA-FAB-MANAGER-MEN/pnfa2026-AMOUZOU-Kodjo",
     demo: null,
-    gradient: "from-yellow-500 to-green-500",
+    gradient: "from-lime-500 to-emerald-500",
   },
   {
-    title: "Gestion Garage",
-    subtitle: "Application de gestion de garage automobile",
-    desc: "Application fullstack de gestion de garage : gestion des clients, véhicules, rendez-vous, factures et suivi des réparations. Interface moderne avec animations Framer Motion.",
-    techs: ["React", "Express", "Tailwind CSS", "DaisyUI", "Framer Motion", "Axios"],
-    github: "https://github.com/AMOUZOU-Kodjo/garage",
-    demo: "https://garage-auto-lemon.vercel.app",
-    gradient: "from-indigo-500 to-blue-500",
-  },
-  {
-    title: "Mon Archive",
-    subtitle: "Plateforme d'archivage de documents",
-    desc: "Application fullstack d'archivage et de gestion de documents avec upload par glisser-déposer (React Dropzone), catégorisation, recherche et stockage sécurisé.",
-    techs: ["React", "Express", "Tailwind CSS", "DaisyUI", "Framer Motion", "React Dropzone"],
-    github: "https://github.com/AMOUZOU-Kodjo/Mon-archive",
-    demo: "https://mon-archive.vercel.app",
-    gradient: "from-cyan-500 to-blue-500",
+    title: "Sonnérie scolaire intelligente",
+    category: "Électronique",
+    images: [pcb1Image, pcb2Image],
+    subtitle: "Projet PNFA Fab Manager",
+    desc: "Participation à la réalisation d'une sonnerie scolaire intelligente : deux cartes XIAO ESP32 communiquent entre elles via le protocole ESP-NOW.",
+    techs: ["Électronique", "XIAO ESP32", "ESP-NOW", "PCB"],
+    github: "https://github.com/PNFA-FAB-MANAGER-MEN/pnfa2026-AMOUZOU-Kodjo",
+    demo: null,
+    gradient: "from-teal-500 to-cyan-500",
   },
 ];
 
@@ -101,33 +130,91 @@ function FadeIn({ children, delay = 0, className = "" }) {
 }
 
 export default function Projects() {
+  const [active, setActive] = useState("Tous");
+
+  const visibleProjects = useMemo(
+    () => (active === "Tous" ? projects : projects.filter((p) => p.category === active)),
+    [active]
+  );
+
   return (
     <div className="max-w-6xl mx-auto">
       <FadeIn>
         <h1 className="text-4xl font-bold mb-2">Mes projets</h1>
-        <p className="text-base-content/60 mb-10">Quelques réalisations</p>
+        <p className="text-base-content/60 mb-6">Quelques réalisations</p>
       </FadeIn>
 
-      {projects.length === 0 ? (
+      <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filtrer les projets">
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => setActive(category)}
+            className={`btn btn-sm ${active === category ? "btn-primary" : "btn-ghost"}`}
+            aria-pressed={active === category}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      {visibleProjects.length === 0 ? (
         <div className="text-center py-20 text-base-content/40">
           <Folder size={48} className="mx-auto mb-4 opacity-50" />
-          <p>Aucun projet pour le moment.</p>
+          <p>Aucun projet dans cette catégorie.</p>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
-          {projects.map((project, i) => (
-            <FadeIn key={project.title} delay={200 + i * 120}>
-              <div className="group relative bg-base-200/40 border border-base-300 hover:border-primary/30 rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1">
-                <div className={`h-2 bg-gradient-to-r ${project.gradient}`} />
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {visibleProjects.map((project, i) => (
+            <FadeIn key={project.title} delay={200 + i * 120} className="h-full">
+              <div className="group flex h-full flex-col">
+                <div className="relative h-48 mb-4 overflow-hidden rounded-2xl border border-base-300 bg-base-300 shadow-sm">
+                  <div className={`absolute inset-x-0 top-0 z-10 h-2 bg-gradient-to-r ${project.gradient}`} />
 
-                <div className="p-6">
+                  {project.images ? (
+                    <div className="grid h-full grid-cols-2 gap-0.5">
+                      {project.images.map((src, index) => (
+                        <img
+                          key={src}
+                          src={src}
+                          alt={`Aperçu ${index + 1} de ${project.title}`}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ))}
+                    </div>
+                  ) : project.image ? (
+                    <img
+                      src={project.image}
+                      alt={`Aperçu de ${project.title}`}
+                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className={`relative h-full overflow-hidden bg-gradient-to-br ${project.gradient}`}>
+                      <div className="absolute top-3 left-3 flex gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-white/70" />
+                        <span className="w-2 h-2 rounded-full bg-white/50" />
+                        <span className="w-2 h-2 rounded-full bg-white/30" />
+                      </div>
+                      <div className="absolute inset-x-6 top-9 h-3 rounded bg-white/30" />
+                      <div className="absolute inset-x-6 top-16 h-3 w-2/3 rounded bg-white/20" />
+                      <div className="absolute inset-x-6 top-24 h-8 rounded-lg bg-white/10" />
+                      <Folder size={36} className="absolute bottom-3 right-4 text-white/40" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col p-6 rounded-2xl bg-base-200/40 border border-base-300 hover:border-primary/30 transition-all duration-500 hover:shadow-xl hover:-translate-y-1">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${project.gradient} flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
                         <Folder size={22} className="text-white" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold group-hover:text-primary transition-colors">{project.title}</h2>
+                        <h2 className="text-xl font-bold group-hover:text-primary transition-colors">
+                          {project.title}
+                          {project.status && (
+                            <span className="badge badge-sm badge-warning ml-2 border-none align-middle">{project.status}</span>
+                          )}
+                        </h2>
                         {project.subtitle && (
                           <p className="text-sm text-base-content/50">{project.subtitle}</p>
                         )}
@@ -135,7 +222,7 @@ export default function Projects() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-base-content/70 leading-relaxed">{project.desc}</p>
+                  <p className="text-sm text-base-content/70 leading-relaxed flex-1">{project.desc}</p>
 
                   <div className="flex flex-wrap gap-1.5 mt-4">
                     {project.techs.map((tech) => (
