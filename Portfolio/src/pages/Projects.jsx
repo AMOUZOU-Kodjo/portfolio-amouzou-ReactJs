@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Folder, Globe } from "lucide-react";
-import akMarketImage from "../assets/Tgmarket.png";
-import boitierFinaleImage from "../assets/BOITIERFINALE.png";
-import pcb1Image from "../assets/PCB1.jpg";
-import pcb2Image from "../assets/PCB2.jpg";
-import boitierImprimeImage from "../assets/BOITIERIMPRIMER.jpg";
-import etdvImage from "../assets/ETDV Eglise.png";
-import archiviaImage from "../assets/archivia.png";
-import nanofileImage from "../assets/nanofile.png";
-import gestdocImage from "../assets/gestdoc.png";
-import siteVideoImage from "../assets/siteVideo.png";
+import akMarketImage from "../assets/Tgmarket.webp";
+import boitierFinaleImage from "../assets/BOITIERFINALE.webp";
+import pcb1Image from "../assets/PCB1.webp";
+import pcb2Image from "../assets/PCB2.webp";
+import boitierImprimeImage from "../assets/BOITIERIMPRIMER.webp";
+import etdvImage from "../assets/ETDV Eglise.webp";
+import archiviaImage from "../assets/archivia.webp";
+import nanofileImage from "../assets/nanofile.webp";
+import gestdocImage from "../assets/gestdoc.webp";
+import siteVideoImage from "../assets/siteVideo.webp";
 
 const categories = ["Tous", "Gestion", "Site web", "Électronique", "Prototypage", "En cours"];
 

@@ -38,8 +38,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg}"],
-        globIgnores: ["**/PCB*.jpg", "**/BOITIERIMPRIMER*.jpg"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,webp}"],
+        globIgnores: ["**/PCB*.webp", "**/BOITIERIMPRIMER*.webp"],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         clientsClaim: true,

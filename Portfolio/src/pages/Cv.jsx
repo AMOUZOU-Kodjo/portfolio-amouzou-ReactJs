@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
 import { GraduationCap, Briefcase, Code2, Mail, Phone, MapPin, Globe, Heart, Users, Award, ChevronRight, ExternalLink, Download, Loader2, Medal } from "lucide-react";
 import photo from "../assets/IMG-20260402-WA0064.jpg";
 
@@ -145,6 +143,11 @@ export default function Cv() {
     setExportError("");
 
     try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+
       const canvas = await html2canvas(cvRef.current, {
         scale: 2,
         backgroundColor: "#ffffff",
